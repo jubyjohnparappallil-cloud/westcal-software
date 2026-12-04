@@ -65,6 +65,32 @@ export const downloads = {
       no + "-previous-id-card-shrink.pdf",
       { failMessage: "Previous ID card download failed" },
     ),
+  cardDocx: (jobId: string, certId: string, no: string) =>
+    downloadFile(`${certBase(jobId, certId)}/card-docx`, no + "-card.docx", {
+      failMessage: "ID card Word download failed",
+    }),
+  cardDocxShrink: (jobId: string, certId: string, no: string) =>
+    downloadFile(`${certBase(jobId, certId)}/card-docx?fit=shrink`, no + "-card-shrink.docx", {
+      failMessage: "ID card Word download failed",
+    }),
+  cardClassicDocx: (jobId: string, certId: string, no: string) =>
+    downloadFile(`${certBase(jobId, certId)}/classic-card-docx`, no + "-old-card.docx", {
+      failMessage: "Old ID card Word download failed",
+    }),
+  cardClassicDocxShrink: (jobId: string, certId: string, no: string) =>
+    downloadFile(`${certBase(jobId, certId)}/classic-card-docx?fit=shrink`, no + "-old-card-shrink.docx", {
+      failMessage: "Old ID card Word download failed",
+    }),
+  cardClassicPreviousDocx: (jobId: string, certId: string, no: string) =>
+    downloadFile(`${certBase(jobId, certId)}/classic-card-docx?layout=previous`, no + "-previous-id-card.docx", {
+      failMessage: "Previous ID card Word download failed",
+    }),
+  cardClassicPreviousDocxShrink: (jobId: string, certId: string, no: string) =>
+    downloadFile(
+      `${certBase(jobId, certId)}/classic-card-docx?layout=previous&fit=shrink`,
+      no + "-previous-id-card-shrink.docx",
+      { failMessage: "Previous ID card Word download failed" },
+    ),
   cardLayout: (jobId: string, certId: string, no: string) =>
     downloadFile(`${certBase(jobId, certId)}/card-layout-pdf`, no + "-card-design.pdf", {
       failMessage: "Card design download failed",

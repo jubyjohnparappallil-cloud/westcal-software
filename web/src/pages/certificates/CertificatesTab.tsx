@@ -7,6 +7,7 @@ import { Modal } from "../../components/Modal";
 import { Pagination, usePaged } from "../../components/Pagination";
 import { usePhotoCrop } from "../../components/PhotoCropper";
 import { shrinkImage } from "../../field/ocr";
+import { IdCardFiles } from "../../components/IdCardFiles";
 import { downloads, type FieldFit, type FieldFits } from "../../lib/downloads";
 import { coursesForPerson, jobCourses } from "../../lib/jobs";
 import type { Certificate, Job } from "../../types";
@@ -92,7 +93,7 @@ function ShrinkPick({
   );
 }
 
-function CertDownloads({ j, c, compact, onChanged }: { j: Job; c: Certificate; compact?: boolean; onChanged: () => void }) {
+function CertDownloads({ j, c, onChanged }: { j: Job; c: Certificate; compact?: boolean; onChanged: () => void }) {
   const { perms } = useApp();
   const no = c.certificateNo;
   const [fitPick, setFitPick] = useState<Partial<FieldFits>>({});
@@ -209,24 +210,36 @@ function CertDownloads({ j, c, compact, onChanged }: { j: Job; c: Certificate; c
       <button className="btn sec sm" onClick={() => downloads.certificateLayout(j.id, c.id, no)}>
         Certificate design
       </button>
-      <button className={"btn sm " + (compact ? "dark" : "sec")} onClick={() => downloads.card(j.id, c.id, no)}>
-        ID card
-      </button>
-      <button className="btn sec sm" onClick={() => downloads.cardShrink(j.id, c.id, no)}>
-        ID card shrink
-      </button>
-      <button className="btn sec sm" onClick={() => downloads.cardClassic(j.id, c.id, no)}>
-        Old ID card
-      </button>
-      <button className="btn sec sm" onClick={() => downloads.cardClassicShrink(j.id, c.id, no)}>
-        Old card shrink
-      </button>
-      <button className="btn sec sm" onClick={() => downloads.cardClassicPrevious(j.id, c.id, no)}>
-        Previous ID card
-      </button>
-      <button className="btn sec sm" onClick={() => downloads.cardClassicPreviousShrink(j.id, c.id, no)}>
-        Previous card shrink
-      </button>
+      <IdCardFiles
+        name="ID card"
+        onPdf={() => downloads.card(j.id, c.id, no)}
+        onWord={() => downloads.cardDocx(j.id, c.id, no)}
+      />
+      <IdCardFiles
+        name="ID card shrink"
+        onPdf={() => downloads.cardShrink(j.id, c.id, no)}
+        onWord={() => downloads.cardDocxShrink(j.id, c.id, no)}
+      />
+      <IdCardFiles
+        name="Old ID card"
+        onPdf={() => downloads.cardClassic(j.id, c.id, no)}
+        onWord={() => downloads.cardClassicDocx(j.id, c.id, no)}
+      />
+      <IdCardFiles
+        name="Old card shrink"
+        onPdf={() => downloads.cardClassicShrink(j.id, c.id, no)}
+        onWord={() => downloads.cardClassicDocxShrink(j.id, c.id, no)}
+      />
+      <IdCardFiles
+        name="Previous ID card"
+        onPdf={() => downloads.cardClassicPrevious(j.id, c.id, no)}
+        onWord={() => downloads.cardClassicPreviousDocx(j.id, c.id, no)}
+      />
+      <IdCardFiles
+        name="Previous card shrink"
+        onPdf={() => downloads.cardClassicPreviousShrink(j.id, c.id, no)}
+        onWord={() => downloads.cardClassicPreviousDocxShrink(j.id, c.id, no)}
+      />
       <button className="btn sec sm" onClick={() => downloads.cardLayout(j.id, c.id, no)}>
         Card design
       </button>
@@ -247,7 +260,7 @@ export function CertificatesTab({ job: j, onChanged }: { job: Job; onChanged: ()
   return (
     <>
       <p className="hint">
-        Click <b>Preview</b> to see a certificate. Use <b>Download</b> for the full certificate. For the new design, print <b>Certificate design</b> first, then <b>Inside data</b>. Use <b>Inside data without photo</b> when the photo must stay off that sheet. For the old design, download <b>Old design data</b> and print that Word file on the old certificate. Open the <b>Shrink</b> dropdown and tick <b>Name</b>, <b>Company</b> and/or <b>Course</b> — the same ticks apply to both new design Download and old design Word. <b>Special shrink</b> does the same for Special design only. ID cards have two options each: <b>ID card</b> / <b>ID card shrink</b>, <b>Old ID card</b> / <b>Old card shrink</b>, and <b>Previous ID card</b> / <b>Previous card shrink</b>. <b>QR right</b> and <b>QR left</b> place the scan code on both the old and new certificate. <b>Signature 1</b>, <b>Signature 2</b> and <b>Signature 3</b> pick which authorised signature prints on the old, new, and special certificates. For Signature 2, <b>Sign normal</b> is the earlier smaller print and <b>Sign medium</b> is the larger medium print — both change old design and special design. Choose, then download again.
+        Click <b>Preview</b> to see a certificate. Use <b>Download</b> for the full certificate. For the new design, print <b>Certificate design</b> first, then <b>Inside data</b>. Use <b>Inside data without photo</b> when the photo must stay off that sheet. For the old design, download <b>Old design data</b> and print that Word file on the old certificate. Open the <b>Shrink</b> dropdown and tick <b>Name</b>, <b>Company</b> and/or <b>Course</b> — the same ticks apply to both new design Download and old design Word. <b>Special shrink</b> does the same for Special design only. Each ID card option has <b>PDF</b> and <b>Word</b>: <b>ID card</b>, <b>ID card shrink</b>, <b>Old ID card</b>, <b>Old card shrink</b>, <b>Previous ID card</b>, and <b>Previous card shrink</b>. <b>QR right</b> and <b>QR left</b> place the scan code on both the old and new certificate. <b>Signature 1</b>, <b>Signature 2</b> and <b>Signature 3</b> pick which authorised signature prints on the old, new, and special certificates. For Signature 2, <b>Sign normal</b> is the earlier smaller print and <b>Sign medium</b> is the larger medium print — both change old design and special design. Choose, then download again.
         {perms.canIssueCerts() && (
           <>
             {" "}

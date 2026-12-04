@@ -200,14 +200,59 @@ export function openedAt(j: Job): string {
   return s.length >= 16 ? s.slice(0, 10) + " " + s.slice(11, 16) : s.slice(0, 10) || "-";
 }
 
-/** Lower-case text of everything searchable on a job (people, certificates, numbers). */
-export function jobSearchText(j: Job): string {
-  const people = (j.attendees || []).map((a) => [a.name, a.idOrVisaNo, a.company, a.mobileNumber].join(" ")).join(" ");
-  const certs = (j.certificates || []).map((c) => [c.name, c.certificateNo, c.course].join(" ")).join(" ");
-  return [j.jobNo, j.jobOrderNo, j.customerName, j.course, j.assigneeName, j.trainerName, people, certs].join(" ").toLowerCase();
+function dateSearchText(value: string | undefined): string {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw);
+  return m ? `${raw} ${m[3]}-${m[2]}-${m[1]} ${m[3]}/${m[2]}/${m[1]}` : raw;
 }
 
-export const matchesSearch = (text: string, q: string) => !q.trim() || text.includes(q.toLowerCase().trim());
+/** Lower-case text of every list column plus people, certificates and numbers. */
+export function jobSearchText(j: Job): string {
+  const people = (j.attendees || [])
+    .map((a) => [a.name, a.idOrVisaNo, a.company, a.mobileNumber, a.course, a.nationality].join(" "))
+    .join(" ");
+  const certs = (j.certificates || [])
+    .map((c) => [c.name, c.certificateNo, c.course, c.company, c.idOrVisaNo, dateSearchText(c.trainingDate), dateSearchText(c.expiresOn)].join(" "))
+    .join(" ");
+  return [
+    j.jobNo,
+    j.jobOrderNo,
+    printedTrNo(j),
+    j.customerName,
+    ...(j.companies || []),
+    j.course,
+    j.location,
+    j.trainingTime,
+    formatClock(j.trainingTime),
+    jobDateRange(j),
+    dateSearchText(j.trainingDate),
+    dateSearchText(j.trainingDateTo),
+    dateSearchText(jobExpiryDate(j)),
+    j.assigneeName,
+    j.trainerName,
+    j.assigneeRole,
+    j.status,
+    j.invoiceNumber,
+    j.invoiceNo,
+    j.certificateUnder,
+    j.sheetCourseTitle,
+    j.sheetCompany,
+    j.cancelledReason,
+    j.cancelledBy,
+    people,
+    certs,
+  ]
+    .map((item) => String(item || ""))
+    .join(" ")
+    .toLowerCase();
+}
+
+/** Each word must match somewhere (job no, course, customer, person, status, …). */
+export const matchesSearch = (text: string, q: string) => {
+  const parts = q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  return !parts.length || parts.every((part) => text.includes(part));
+};
 
 export function normalizeEid(v: string): string {
   const cleaned = String(v)

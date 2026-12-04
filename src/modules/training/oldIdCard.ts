@@ -16,18 +16,18 @@ const ARIAL_BLACK = "C:\\Windows\\Fonts\\ariblk.ttf";
 /** Sample plastic card, in pixels. The PDF uses the same proportions. */
 const SW = 774;
 const SH = 436;
-const PAGE_W = 465;
+export const PAGE_W = 465;
 const S = PAGE_W / SW;
-const PAGE_H = SH * S;
-const u = (n: number) => n * S;
+export const PAGE_H = SH * S;
+export const u = (n: number) => n * S;
 
-const BLUE = "#4f81bd";
-const GOLD = "#e8a525";
-const INK = "#171717";
+export const BLUE = "#4f81bd";
+export const GOLD = "#e8a525";
+export const INK = "#171717";
 
-const BODY = 21.5 * S;
-const CONTACT = 15.5 * S;
-const FOOTER = 16.2 * S;
+export const BODY = 21.5 * S;
+export const CONTACT = 15.5 * S;
+export const FOOTER = 16.2 * S;
 
 export type OldCardFit = "same" | "shrink";
 /** Current = QR left + larger photo. Previous = original sample layout before those moves. */
@@ -71,13 +71,13 @@ function dataUrlBuffer(dataUrl: string): Buffer {
   return Buffer.from(dataUrl.slice(dataUrl.indexOf(",") + 1), "base64");
 }
 
-function useFace(doc: PDFKit.PDFDocument, heavy: boolean): void {
+export function useFace(doc: PDFKit.PDFDocument, heavy: boolean): void {
   const file = heavy && existsSync(ARIAL_BLACK) ? ARIAL_BLACK : existsSync(ARIAL_BOLD) ? ARIAL_BOLD : "";
   doc.font(file || "Helvetica-Bold");
 }
 
 /** Course names often lack spaces after commas — break so wrap/shrink can fit the full title. */
-function cardCourseText(raw: string): string {
+export function cardCourseText(raw: string): string {
   return String(raw || "")
     .trim()
     .toUpperCase()
@@ -96,7 +96,7 @@ function wrapTokens(text: string): string[] {
 }
 
 /** Sample size, then a smaller size only when the words do not fit on the line. */
-function fittedSize(doc: PDFKit.PDFDocument, text: string, maxSize: number, maxW: number, heavy: boolean): number {
+export function fittedSize(doc: PDFKit.PDFDocument, text: string, maxSize: number, maxW: number, heavy: boolean): number {
   useFace(doc, heavy);
   let size = maxSize;
   const minSize = maxSize * 0.32;
@@ -147,7 +147,7 @@ function wrapAtSize(doc: PDFKit.PDFDocument, text: string, maxW: number, size: n
  * Same size = sample BODY + wrap.
  * Shrink = reduce font first (prefer 1 line, then 2) so a long course stays clear of the next row.
  */
-function layoutField(
+export function layoutField(
   doc: PDFKit.PDFDocument,
   text: string,
   maxW: number,

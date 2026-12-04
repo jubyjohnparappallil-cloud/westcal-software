@@ -5,7 +5,7 @@ import { InvoiceModal } from "../../components/InvoiceModal";
 import { PageError, PageLoading } from "../../components/PageLoading";
 import { Pagination, usePaged } from "../../components/Pagination";
 import { downloads } from "../../lib/downloads";
-import { isTrainingJob, jobCompanyNames, jobDateRange, jobExpiryDate, jobInDateRange, formatClock, newestFirst, printedTrNo, statusClass } from "../../lib/jobs";
+import { isTrainingJob, jobCompanyNames, jobDateRange, jobExpiryDate, jobInDateRange, jobSearchText, matchesSearch, formatClock, newestFirst, printedTrNo, statusClass } from "../../lib/jobs";
 import type { Job } from "../../types";
 import { TrainingTabs } from "../Courses";
 import { CancelJobModal } from "./CancelJobModal";
@@ -42,10 +42,11 @@ export function Jobs() {
   const [cancelling, setCancelling] = useState<Job | null>(null);
   const [invoicing, setInvoicing] = useState<Job | null>(null);
   const [stat, setStat] = useState("all");
+  const [search, setSearch] = useState("");
   const all = newestFirst((data ?? []).filter((j) => (j.serviceType || "Training") === service));
   const dated = all.filter((j) => jobInDateRange(j, from, to) && (!time || (j.trainingTime || "").startsWith(time)));
-  const shown = dated.filter((j) => matchesStat(j, stat));
-  const paged = usePaged(shown, from + "|" + to + "|" + time + "|" + stat);
+  const shown = dated.filter((j) => matchesStat(j, stat) && matchesSearch(jobSearchText(j), search));
+  const paged = usePaged(shown, from + "|" + to + "|" + time + "|" + stat + "|" + search);
   const canCreate = perms.canCreateService(service);
   const canDelete = perms.canDeleteJob();
   const canEdit = service === "Mapping" ? perms.canEditMapping() : perms.canEditJob();
@@ -129,7 +130,8 @@ export function Jobs() {
                 {shown.length !== all.length ? ` of ${all.length}` : ""})
               </h3>
               <p className="hint" style={{ margin: "6px 0 0" }}>
-                {canCreate ? "Click Add job — a window opens with only the fields you need." : "Open a job to view it."}
+                {canCreate ? "Click Add job — a window opens with only the fields you need. " : "Open a job to view it. "}
+                Use Search to find a job across every page by job no, date, time, course, customer, assigned person or status.
               </p>
             </div>
             {canCreate && (
@@ -139,6 +141,15 @@ export function Jobs() {
             )}
           </div>
           <div className="filters">
+            <div className="filters-search">
+              <label>Search</label>
+              <input
+                type="search"
+                value={search}
+                placeholder="Job no, date, time, expiry, location, course, customer, assigned to, status…"
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
             <div>
               <label>From date</label>
               <input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
@@ -154,11 +165,12 @@ export function Jobs() {
             <div style={{ alignSelf: "end" }}>
               <button
                 className="btn ghost sm"
-                disabled={!from && !to && !time}
+                disabled={!from && !to && !time && !search}
                 onClick={() => {
                   setFrom("");
                   setTo("");
                   setTime("");
+                  setSearch("");
                 }}
               >
                 Clear filters

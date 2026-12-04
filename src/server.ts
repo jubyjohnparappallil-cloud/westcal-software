@@ -32,6 +32,7 @@ import { sendTrainingCertificatePdf, sendTrainingCertificateContentPdf, sendTrai
 import { sendOldCertificateDocx } from "./modules/training/oldCertificateDocx.js";
 import { sendQannatiCertificateDocx } from "./modules/training/qannatiCertificateDocx.js";
 import { sendOldTrainingCardPdf } from "./modules/training/oldIdCard.js";
+import { sendIdCardDocx } from "./modules/training/idCardDocx.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PORT = 3000;
@@ -1658,6 +1659,46 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise
           : undefined,
         fit,
         layout,
+      );
+      return;
+    }
+    const cardDocxMatch = path.match(/^\/api\/training\/([^/]+)\/certificates\/([^/]+)\/card-docx$/);
+    if (method === "GET" && cardDocxMatch) {
+      requireAnyPerm(userId, [["Certificates", "read"], ["Certificates", "edit"]]);
+      requireAssignedIfFieldUser(userId, cardDocxMatch[1]);
+      const job = platform.training.getJob(cardDocxMatch[1]);
+      const certificate = job.certificates.find((item) => item.id === cardDocxMatch[2]);
+      if (!certificate) {
+        sendJson(res, 404, { code: "NotFoundError", message: "certificate not found" });
+        return;
+      }
+      await sendIdCardDocx(
+        res,
+        job,
+        certificate,
+        certificate.verificationRef ? verifyLink(certificate.verificationRef) : undefined,
+        "new",
+        url.searchParams.get("fit") === "shrink" ? "shrink" : "same",
+      );
+      return;
+    }
+    const classicCardDocxMatch = path.match(/^\/api\/training\/([^/]+)\/certificates\/([^/]+)\/classic-card-docx$/);
+    if (method === "GET" && classicCardDocxMatch) {
+      requireAnyPerm(userId, [["Certificates", "read"], ["Certificates", "edit"]]);
+      requireAssignedIfFieldUser(userId, classicCardDocxMatch[1]);
+      const job = platform.training.getJob(classicCardDocxMatch[1]);
+      const certificate = job.certificates.find((item) => item.id === classicCardDocxMatch[2]);
+      if (!certificate) {
+        sendJson(res, 404, { code: "NotFoundError", message: "certificate not found" });
+        return;
+      }
+      await sendIdCardDocx(
+        res,
+        job,
+        certificate,
+        certificate.verificationRef ? verifyLink(certificate.verificationRef) : undefined,
+        url.searchParams.get("layout") === "previous" ? "previous" : "old",
+        url.searchParams.get("fit") === "shrink" ? "shrink" : "same",
       );
       return;
     }

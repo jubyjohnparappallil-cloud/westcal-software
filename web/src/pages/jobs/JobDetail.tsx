@@ -7,6 +7,7 @@ import { PageLoading } from "../../components/PageLoading";
 import { Paged } from "../../components/Pagination";
 import { SignBox, TraineeEditor } from "../../components/TraineeEditor";
 import { TrainerSheet } from "../certificates/TrainerSheet";
+import { IdCardFiles } from "../../components/IdCardFiles";
 import { copyPublicLink, downloads, type FieldFits } from "../../lib/downloads";
 import { isTrainingJob, jobCompanyNames, jobDateRange, formatClock, printedTrNo, sheetView, statusClass } from "../../lib/jobs";
 import type { Assignee } from "../../lib/roles";
@@ -453,24 +454,36 @@ export function JobDetail({
               <button className="btn dark sm" onClick={() => downloads.certificate(j.id, c.id, String(c.certificateNo || "").replace(/'/g, ""), jobFits(j))}>
                 Certificate
               </button>
-              <button className="btn sec sm" onClick={() => downloads.card(j.id, c.id, String(c.certificateNo || "").replace(/'/g, ""))}>
-                ID card
-              </button>
-              <button className="btn sec sm" onClick={() => downloads.cardShrink(j.id, c.id, String(c.certificateNo || "").replace(/'/g, ""))}>
-                ID card shrink
-              </button>
-              <button className="btn sec sm" onClick={() => downloads.cardClassic(j.id, c.id, String(c.certificateNo || "").replace(/'/g, ""))}>
-                Old ID card
-              </button>
-              <button className="btn sec sm" onClick={() => downloads.cardClassicShrink(j.id, c.id, String(c.certificateNo || "").replace(/'/g, ""))}>
-                Old card shrink
-              </button>
-              <button className="btn sec sm" onClick={() => downloads.cardClassicPrevious(j.id, c.id, String(c.certificateNo || "").replace(/'/g, ""))}>
-                Previous ID card
-              </button>
-              <button className="btn sec sm" onClick={() => downloads.cardClassicPreviousShrink(j.id, c.id, String(c.certificateNo || "").replace(/'/g, ""))}>
-                Previous card shrink
-              </button>
+              <IdCardFiles
+                name="ID card"
+                onPdf={() => downloads.card(j.id, c.id, String(c.certificateNo || "").replace(/'/g, ""))}
+                onWord={() => downloads.cardDocx(j.id, c.id, String(c.certificateNo || "").replace(/'/g, ""))}
+              />
+              <IdCardFiles
+                name="ID card shrink"
+                onPdf={() => downloads.cardShrink(j.id, c.id, String(c.certificateNo || "").replace(/'/g, ""))}
+                onWord={() => downloads.cardDocxShrink(j.id, c.id, String(c.certificateNo || "").replace(/'/g, ""))}
+              />
+              <IdCardFiles
+                name="Old ID card"
+                onPdf={() => downloads.cardClassic(j.id, c.id, String(c.certificateNo || "").replace(/'/g, ""))}
+                onWord={() => downloads.cardClassicDocx(j.id, c.id, String(c.certificateNo || "").replace(/'/g, ""))}
+              />
+              <IdCardFiles
+                name="Old card shrink"
+                onPdf={() => downloads.cardClassicShrink(j.id, c.id, String(c.certificateNo || "").replace(/'/g, ""))}
+                onWord={() => downloads.cardClassicDocxShrink(j.id, c.id, String(c.certificateNo || "").replace(/'/g, ""))}
+              />
+              <IdCardFiles
+                name="Previous ID card"
+                onPdf={() => downloads.cardClassicPrevious(j.id, c.id, String(c.certificateNo || "").replace(/'/g, ""))}
+                onWord={() => downloads.cardClassicPreviousDocx(j.id, c.id, String(c.certificateNo || "").replace(/'/g, ""))}
+              />
+              <IdCardFiles
+                name="Previous card shrink"
+                onPdf={() => downloads.cardClassicPreviousShrink(j.id, c.id, String(c.certificateNo || "").replace(/'/g, ""))}
+                onWord={() => downloads.cardClassicPreviousDocxShrink(j.id, c.id, String(c.certificateNo || "").replace(/'/g, ""))}
+              />
               <button className="btn sec sm" onClick={() => downloads.certificateOld(j.id, c.id, String(c.certificateNo || "").replace(/'/g, ""), jobFits(j))}>
                 Old design data
               </button>

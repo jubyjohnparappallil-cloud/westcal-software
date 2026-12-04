@@ -588,6 +588,22 @@ textarea:focus {
   padding: 6px 12px;
   font-size: 13px;
 }
+.id-card-files {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px 3px 8px;
+  border: 1px solid #d5dae1;
+  border-radius: 8px;
+  background: #f7f9fb;
+}
+.id-card-files-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #243044;
+  padding-right: 4px;
+  white-space: nowrap;
+}
 .shrink-pick {
   position: relative;
   display: inline-block;
@@ -989,14 +1005,20 @@ button.stat.on {
 }
 .filters {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 200px)) auto;
+  grid-template-columns: minmax(240px, 1.6fr) repeat(3, minmax(0, 170px)) auto;
   gap: 12px;
   margin-bottom: 14px;
   align-items: end;
 }
+.filters-search input {
+  width: 100%;
+}
 @media (max-width: 760px) {
   .filters {
     grid-template-columns: 1fr 1fr;
+  }
+  .filters-search {
+    grid-column: 1 / -1;
   }
 }
 td.row-actions {
