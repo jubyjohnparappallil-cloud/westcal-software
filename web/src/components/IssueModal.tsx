@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api } from "../api";
 import { usePageData } from "../app-context";
+import { RenewalNotice } from "./RenewalNotice";
 import { Modal } from "./Modal";
 import { PageLoading } from "./PageLoading";
 import type { Job } from "../types";
@@ -51,6 +52,7 @@ export function IssueModal({ job, onClose, onIssued, onRejected }: { job: Job; o
         <p>
           <b>Course:</b> {job.course || "-"} · <b>Date:</b> {job.trainingDate || "-"}
         </p>
+        <RenewalNotice jobId={job.id} />
         <label>Certificate design</label>
         {loading || !data ? (
           <PageLoading />

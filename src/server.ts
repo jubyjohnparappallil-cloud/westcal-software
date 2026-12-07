@@ -1442,8 +1442,21 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise
       sendJson(res, 200, jobs.map((j) => TrainingService.summarizeJob(j)));
       return;
     }
+    if (method === "GET" && path === "/api/training/renewals") {
+      requireAnyPerm(userId, [["Training", "read"], ["Certificates", "read"], ["Certificates", "edit"]]);
+      sendJson(res, 200, platform.training.listRenewalDashboard());
+      return;
+    }
+    const renewalPreviewMatch = path.match(/^\/api\/training\/([^/]+)\/renewals\/preview$/);
+    if (method === "POST" && renewalPreviewMatch) {
+      requireAnyPerm(userId, [["Training", "read"], ["Training", "add_attendees"], ["Certificates", "read"], ["Certificates", "edit"]]);
+      requireAssignedIfFieldUser(userId, renewalPreviewMatch[1]);
+      const body = await readBody(req);
+      sendJson(res, 200, platform.training.previewRenewal(renewalPreviewMatch[1], body));
+      return;
+    }
     const oneJob = path.match(/^\/api\/training\/([^/]+)$/);
-    if (method === "GET" && oneJob && oneJob[1] !== "next-job-order" && oneJob[1] !== "invoice-stats" && oneJob[1] !== "numbering") {
+    if (method === "GET" && oneJob && oneJob[1] !== "next-job-order" && oneJob[1] !== "invoice-stats" && oneJob[1] !== "numbering" && oneJob[1] !== "renewals") {
       requireAnyPerm(userId, [["Training", "read"], ["Reports", "read"]]);
       requireAssignedIfFieldUser(userId, oneJob[1]);
       let job: TrainingJob = platform.training.getJob(oneJob[1]);
@@ -1478,6 +1491,28 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise
     if (method === "PUT" && path === "/api/training/numbering") {
       requireSuper(userId);
       sendJson(res, 200, platform.training.setNextTrainingOrder(String((await readBody(req)).nextTr ?? "")));
+      return;
+    }
+    const renewalMatch = path.match(/^\/api\/training\/([^/]+)\/renewals$/);
+    if (method === "GET" && renewalMatch) {
+      requireAnyPerm(userId, [["Training", "read"], ["Certificates", "read"], ["Certificates", "edit"]]);
+      requireAssignedIfFieldUser(userId, renewalMatch[1]);
+      sendJson(res, 200, platform.training.renewalsForJob(renewalMatch[1]));
+      return;
+    }
+    const renewMatch = path.match(/^\/api\/training\/([^/]+)\/certificates\/([^/]+)\/renew$/);
+    if (method === "POST" && renewMatch) {
+      requirePerm(userId, "Certificates", "edit");
+      const body = await readBody(req);
+      const created = await platform.training.regenerateCertificateOneYear(renewMatch[1], renewMatch[2], {
+        name: body.name,
+        company: body.company,
+        course: body.course,
+        trainingDate: body.trainingDate,
+        idOrVisaNo: body.idOrVisaNo,
+        idDocument: body.idDocument,
+      });
+      sendJson(res, 201, created);
       return;
     }
     const certificateEdit = path.match(/^\/api\/training\/([^/]+)\/certificates\/([^/]+)$/);

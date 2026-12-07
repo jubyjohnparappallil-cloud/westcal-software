@@ -350,6 +350,29 @@ describe("trainer attendance sheet workflow", () => {
     return "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
   }
 
+  async function issuedTrainingJob(s: TrainingService, trainingDate: string) {
+    const job = s.createJob(jobInput({ course: "Authorized Gas Tester", trainingDate, trainingDateTo: trainingDate }));
+    s.assignJob(job.id, "trainer1", "Trainer One");
+    s.saveAttendanceMeta(job.id, {
+      expectedTraineeCount: 1,
+      trainerSignature: tinyPng(),
+      trainerVerified: true,
+      authorizedBy: "Trainer One",
+    });
+    s.addAttendeeFromId(job.id, {
+      name: "Gaurav Ramesh Sonavane",
+      company: "ACE CENTRO MARINE CONTRACTING L.L.C",
+      mobileNumber: "0501111111",
+      idOrVisaNo: "784-1980-2557258-1",
+      nationality: "",
+      course: "Authorized Gas Tester",
+      signature: tinyPng(),
+      autoFetched: false,
+    });
+    s.submitForApproval(job.id);
+    return s.approve(job.id, "admin");
+  }
+
   it("lets the trainer set trainee count, sign, verify, then submit", () => {
     const s = svc();
     const job = s.createJob(jobInput());
@@ -638,6 +661,67 @@ describe("trainer attendance sheet workflow", () => {
     expect(cert.trainingDate).toBe("2026-09-15");
     expect(cert.expiresOn).toBe("2027-09-14");
     expect(s.getJob(job.id).status).toBe("Approved");
+  });
+
+  it("warns only while the latest expiry is still expired or expiring", async () => {
+    const s = svc();
+    const first = await issuedTrainingJob(s, "2025-11-18");
+    const inProgress = s.createJob(jobInput({ course: "Authorized Gas Tester", trainingDate: "2026-12-07", trainingDateTo: "2026-12-07" }));
+    s.assignJob(inProgress.id, "trainer1", "Trainer One");
+    s.addAttendeeFromId(inProgress.id, {
+      name: "Gaurav Ramesh Sonavane",
+      company: "ACE CENTRO MARINE CONTRACTING L.L.C",
+      mobileNumber: "0501111111",
+      idOrVisaNo: "784-1980-2557258-1",
+      nationality: "",
+      course: "Authorized Gas Tester",
+      signature: tinyPng(),
+      autoFetched: false,
+    });
+    expect(s.renewalsForJob(inProgress.id)).toHaveLength(1);
+    expect(s.renewalsForJob(inProgress.id)[0].previous.certificateNo).toBe(first.certificates[0].certificateNo);
+    const second = await issuedTrainingJob(s, "2026-11-18");
+    expect(s.renewalsForJob(second.id)).toHaveLength(0);
+    const created = await s.regenerateCertificateOneYear(second.id, second.certificates[0].id, {
+      trainingDate: "2026-11-18",
+    });
+    expect(created.certificateNo).not.toBe(second.certificates[0].certificateNo);
+    expect(created.expiresOn).toBe("2027-11-17");
+    expect(s.getJob(second.id).certificates).toHaveLength(2);
+  });
+
+  it("previews a renewal before the trainee is saved on the job", async () => {
+    const s = svc();
+    const first = await issuedTrainingJob(s, "2025-11-18");
+    const second = s.createJob(jobInput({ course: "Authorized Gas Tester", trainingDate: "2026-12-07", trainingDateTo: "2026-12-07" }));
+    const preview = s.previewRenewal(second.id, {
+      name: "Gaurav Ramesh Sonavane",
+      idOrVisaNo: "784-1980-2557258-1",
+      company: "ACE CENTRO MARINE CONTRACTING L.L.C",
+      course: "Authorized Gas Tester",
+    });
+    expect(preview).toHaveLength(1);
+    expect(preview[0].previous.certificateNo).toBe(first.certificates[0].certificateNo);
+  });
+
+  it("lists renewal dashboard only while renewal is still needed", async () => {
+    const s = svc();
+    await issuedTrainingJob(s, "2025-11-18");
+    const open = s.createJob(jobInput({ course: "Authorized Gas Tester", trainingDate: "2026-12-07", trainingDateTo: "2026-12-07" }));
+    s.assignJob(open.id, "trainer1", "Trainer One");
+    s.addAttendeeFromId(open.id, {
+      name: "Gaurav Ramesh Sonavane",
+      company: "ACE CENTRO MARINE CONTRACTING L.L.C",
+      mobileNumber: "0501111111",
+      idOrVisaNo: "784-1980-2557258-1",
+      nationality: "",
+      course: "Authorized Gas Tester",
+      signature: tinyPng(),
+      autoFetched: false,
+    });
+    expect(s.listRenewalDashboard().some((r) => r.jobId === open.id)).toBe(true);
+    const second = await issuedTrainingJob(s, "2026-11-18");
+    expect(s.listRenewalDashboard().some((r) => r.jobId === second.id)).toBe(false);
   });
 });
 

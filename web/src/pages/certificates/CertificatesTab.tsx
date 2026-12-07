@@ -8,6 +8,7 @@ import { Pagination, usePaged } from "../../components/Pagination";
 import { usePhotoCrop } from "../../components/PhotoCropper";
 import { shrinkImage } from "../../field/ocr";
 import { IdCardFiles } from "../../components/IdCardFiles";
+import { RenewalNotice } from "../../components/RenewalNotice";
 import { downloads, type FieldFit, type FieldFits } from "../../lib/downloads";
 import { coursesForPerson, jobCourses } from "../../lib/jobs";
 import type { Certificate, Job } from "../../types";
@@ -259,6 +260,7 @@ export function CertificatesTab({ job: j, onChanged }: { job: Job; onChanged: ()
 
   return (
     <>
+      <RenewalNotice jobId={j.id} onEdit={(id) => setEditing(id)} onRenewed={onChanged} />
       <p className="hint">
         Click <b>Preview</b> to see a certificate. Use <b>Download</b> for the full certificate. For the new design, print <b>Certificate design</b> first, then <b>Inside data</b>. Use <b>Inside data without photo</b> when the photo must stay off that sheet. For the old design, download <b>Old design data</b> and print that Word file on the old certificate. Open the <b>Shrink</b> dropdown and tick <b>Name</b>, <b>Company</b> and/or <b>Course</b> — the same ticks apply to both new design Download and old design Word. <b>Special shrink</b> does the same for Special design only. Each ID card option has <b>PDF</b> and <b>Word</b>: <b>ID card</b>, <b>ID card shrink</b>, <b>Old ID card</b>, <b>Old card shrink</b>, <b>Previous ID card</b>, and <b>Previous card shrink</b>. <b>QR right</b> and <b>QR left</b> place the scan code on both the old and new certificate. <b>Signature 1</b>, <b>Signature 2</b> and <b>Signature 3</b> pick which authorised signature prints on the old, new, and special certificates. For Signature 2, <b>Sign normal</b> is the earlier smaller print and <b>Sign medium</b> is the larger medium print — both change old design and special design. Choose, then download again.
         {perms.canIssueCerts() && (
@@ -408,6 +410,42 @@ function CertificateEditor({ j, c, onSaved }: { j: Job; c: Certificate; onSaved:
     }
   }
 
+  function oneYearAfter(iso: string): string {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+    if (!match) return "";
+    const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+    date.setUTCFullYear(date.getUTCFullYear() + 1);
+    date.setUTCDate(date.getUTCDate() - 1);
+    return date.toISOString().slice(0, 10);
+  }
+
+  async function renewYear() {
+    setErr("");
+    const chosen = courseRows.filter((row) => row.on && row.name.trim());
+    if (!chosen.length) return setErr("Tick the course for this certificate.");
+    if (!f.trainingDate) return setErr("Enter the training date first.");
+    if (!confirm(`Create a new 1-year certificate for ${f.name || c.name}? The current certificate stays on file.`)) return;
+    try {
+      const current = courseRows.find((row) => row.key === c.course && row.on);
+      const printed = (current?.name || chosen[0].name).trim();
+      const created = await api<{ certificateNo: string; expiresOn: string }>(
+        "POST",
+        `/api/training/${j.id}/certificates/${c.id}/renew`,
+        {
+          name: f.name.trim(),
+          idOrVisaNo: f.idOrVisaNo.trim(),
+          idDocument: f.idDocument,
+          course: printed,
+          trainingDate: f.trainingDate,
+        },
+      );
+      alert(`New certificate ${created.certificateNo} expires ${created.expiresOn}.`);
+      onSaved();
+    } catch (e) {
+      setErr((e as Error).message);
+    }
+  }
+
   async function save() {
     setErr("");
     try {
@@ -527,9 +565,22 @@ function CertificateEditor({ j, c, onSaved }: { j: Job; c: Certificate; onSaved:
             <input type="date" {...field("expiresOn")} />
           </div>
         </div>
-        <p style={{ margin: "10px 0 0" }}>
+        <p style={{ margin: "10px 0 0", display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button className="btn sm" onClick={save}>
             Save certificate
+          </button>
+          <button
+            type="button"
+            className="btn sec sm"
+            onClick={() => {
+              if (!f.trainingDate) return setErr("Enter the training date first.");
+              setF({ ...f, expiresOn: oneYearAfter(f.trainingDate) });
+            }}
+          >
+            Expiry + 1 year
+          </button>
+          <button type="button" className="btn ok sm" onClick={() => void renewYear()}>
+            Regenerate 1 year
           </button>
         </p>
         <div className="err">{err}</div>

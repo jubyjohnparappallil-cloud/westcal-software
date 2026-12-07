@@ -6,6 +6,7 @@ import { fieldsFromCardText, imageForRead, ocrEmiratesCard, prepareIdPhoto, shri
 import { jobCompanyNames, jobCourses, normalizeEid } from "../lib/jobs";
 import type { Job } from "../types";
 import { IdKindChoice } from "./IdKindChoice";
+import { RenewalPreview } from "./RenewalPreview";
 import { IdDropZone } from "./TraineeEditor";
 
 /** Office form to put trainees on the attendance sheet: one at a time (with ID card) or many at once. */
@@ -264,6 +265,13 @@ export function AddTrainee({ job: j, onAdded }: { job: Job; onAdded: () => void 
             </div>
             {shared}
           </div>
+          <RenewalPreview
+            jobId={j.id}
+            name={f.name}
+            idOrVisaNo={f.idKind === "passport" ? f.eid : normalizeEid(f.eid)}
+            company={f.company.trim() || j.customerName || ""}
+            course={f.course || j.course || ""}
+          />
           <button className="btn sm" style={{ marginTop: 10 }} disabled={busy} onClick={addOne}>
             {busy ? "Adding…" : "+ Add trainee"}
           </button>
@@ -280,6 +288,9 @@ export function AddTrainee({ job: j, onAdded }: { job: Job; onAdded: () => void 
           <div className="grid" style={{ marginTop: 8 }}>
             {shared}
           </div>
+          <p className="hint" style={{ marginTop: 8 }}>
+            Renewal check runs for one-by-one entry. For bulk lines, match ID, company and course against earlier certificates after adding.
+          </p>
           <button className="btn sm" style={{ marginTop: 10 }} disabled={busy} onClick={addMany}>
             {busy ? "Adding…" : "+ Add all trainees"}
           </button>
