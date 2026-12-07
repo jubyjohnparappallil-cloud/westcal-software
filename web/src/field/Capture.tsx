@@ -4,7 +4,6 @@ import { fapi } from "./api";
 import { useField } from "./FieldApp";
 import { dateFromCardText, employerFromCardText, enhanceCard, fieldsFromCardText, nationalityFromCardText, ocrEmiratesCard, ocrSelection, shrinkImage } from "./ocr";
 import { IdKindChoice } from "../components/IdKindChoice";
-import { RenewalPreview } from "../components/RenewalPreview";
 import { IdWorkbench } from "../components/IdWorkbench";
 import { useDropImage } from "./useDropImage";
 
@@ -724,14 +723,6 @@ function TraineeFields(props: {
           </div>
         </>
       )}
-      <RenewalPreview
-        jobId={job.id}
-        name={v.name}
-        idOrVisaNo={v.id}
-        company={v.company}
-        course={(courses.length > 1 ? ticked[0] : courses[0] || job.course || "") || ""}
-        callApi={fapi}
-      />
       <button className="btn ok" style={{ marginTop: 16 }} type="button" disabled={busy} onClick={save}>
         Add to attendance
       </button>

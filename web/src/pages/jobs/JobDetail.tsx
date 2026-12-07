@@ -8,8 +8,6 @@ import { Paged } from "../../components/Pagination";
 import { SignBox, TraineeEditor } from "../../components/TraineeEditor";
 import { TrainerSheet } from "../certificates/TrainerSheet";
 import { IdCardFiles } from "../../components/IdCardFiles";
-import { RenewalNotice } from "../../components/RenewalNotice";
-import { RenewalPreview } from "../../components/RenewalPreview";
 import { copyPublicLink, downloads, type FieldFits } from "../../lib/downloads";
 import { isTrainingJob, jobCompanyNames, jobDateRange, formatClock, printedTrNo, sheetView, statusClass } from "../../lib/jobs";
 import type { Assignee } from "../../lib/roles";
@@ -381,7 +379,7 @@ export function JobDetail({
           </>
         ) : (
           <>
-            {perms.isFieldUser() && ["Assigned", "In Progress"].includes(j.status) && <IdTextTrainee job={j} onAdded={refresh} />}
+            {perms.isFieldUser() && ["Assigned", "In Progress"].includes(j.status) && <IdTextTrainee jobId={j.id} onAdded={refresh} />}
             <TraineeList job={j} onChanged={refresh} />
             {!perms.isFieldUser() && perms.canAddTrainees() && j.status !== "Cancelled" && j.status !== "Closed" && (
               <OfficeSubmit job={j} onSubmitted={refresh} />
@@ -442,7 +440,6 @@ export function JobDetail({
 
       {current === "certificates" && (
         <>
-          <RenewalNotice jobId={j.id} onRenewed={refresh} />
           {perms.canIssueCerts() && j.status === "Submitted" && (
             <p>
               <button className="btn ok" onClick={() => goToCertificates("pending")}>
@@ -626,8 +623,7 @@ function ResultForm({ jobId, line, existing, onSaved }: { jobId: string; line: L
 }
 
 /** Field users paste the ID card text; the server parses it. */
-function IdTextTrainee({ job, onAdded }: { job: Job; onAdded: () => void }) {
-  const jobId = job.id;
+function IdTextTrainee({ jobId, onAdded }: { jobId: string; onAdded: () => void }) {
   const [text, setText] = useState("");
   const [fetched, setFetched] = useState<{ confidence: number } | null>(null);
   const [f, setF] = useState({ name: "", company: "", idOrVisaNo: "", nationality: "", mobileNumber: "" });
@@ -679,13 +675,6 @@ function IdTextTrainee({ job, onAdded }: { job: Job; onAdded: () => void }) {
             {field("nationality", "Nationality")}
             {field("mobileNumber", "Mobile (optional)")}
           </div>
-          <RenewalPreview
-            jobId={jobId}
-            name={f.name}
-            idOrVisaNo={f.idOrVisaNo}
-            company={f.company}
-            course={job.course || ""}
-          />
           <button className="btn" style={{ marginTop: 12 }} onClick={add}>
             Add trainee
           </button>
@@ -705,7 +694,6 @@ function TraineeList({ job, onChanged }: { job: Job; onChanged: () => void }) {
   const [editing, setEditing] = useState<string | null>(null);
   return (
     <>
-      <RenewalNotice jobId={job.id} onRenewed={onChanged} />
       <div className="sect">Trainees ({job.attendees.length})</div>
       <p className="hint">
         {sheet.courseTitle} · {sheet.date}

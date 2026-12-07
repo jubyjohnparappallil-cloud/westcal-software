@@ -1013,26 +1013,6 @@ button.stat.on {
 .filters-search input {
   width: 100%;
 }
-.renew-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0 0 14px;
-}
-.renew-note {
-  padding: 10px 12px;
-  background: #fff7e8;
-  border: 1px solid #f0c36d;
-  border-radius: 8px;
-  color: #6b4a00;
-}
-.renew-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-top: 8px;
-}
 @media (max-width: 760px) {
   .filters {
     grid-template-columns: 1fr 1fr;
